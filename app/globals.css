@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f3eee4;
+  --paper-raised: #fffdf8;
+  --ink: #1f1a14;
+  --ink-soft: #5c5348;
+  --line: #ddd2c1;
+  --forest: #245c4a;
+  --forest-dark: #184437;
+  --copper: #b5683d;
+  --danger: #9b3a2f;
+  --ok: #2b6b45;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-forest: var(--forest);
+  --color-forest-dark: var(--forest-dark);
+  --color-copper: var(--copper);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-source-sans);
+  --font-serif: var(--font-fraunces);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-source-sans), "Segoe UI", sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-serif {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

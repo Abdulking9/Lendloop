@@ -1,0 +1,112 @@
+{
+  "id": "lendloopErrorHandler",
+  "name": "LendLoop Error Handler",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1e0c0de-0001-4000-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const execution = $json.execution || {};\nconst workflow = $json.workflow || {};\nconst error = execution.error || $json.error || {};\nconst summary = {\n  source: 'lendloop-error-handler',\n  workflowName: workflow.name || 'unknown',\n  workflowId: workflow.id || null,\n  executionId: execution.id || null,\n  lastNode: execution.lastNodeExecuted || null,\n  message: error.message || 'Workflow failed without an error message',\n  timestamp: new Date().toISOString()\n};\nconsole.log(JSON.stringify(summary));\nreturn [{ json: summary }];"
+      },
+      "id": "a1e0c0de-0001-4000-8000-000000000002",
+      "name": "Format Failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "has-error-webhook",
+              "leftValue": "={{ $env.ERROR_WEBHOOK_URL }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1e0c0de-0001-4000-8000-000000000003",
+      "name": "Has Error Webhook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.ERROR_WEBHOOK_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: 'LendLoop automation failed: ' + $json.workflowName + ' / ' + $json.message, content: 'LendLoop automation failed: ' + $json.workflowName + ' / ' + $json.message, details: $json }) }}"
+      },
+      "id": "a1e0c0de-0001-4000-8000-000000000004",
+      "name": "Send Error Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, -80],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "jsCode": "console.error('LendLoop automation failed', $json);\nreturn [{ json: { logged: true, ...$json } }];"
+      },
+      "id": "a1e0c0de-0001-4000-8000-000000000005",
+      "name": "Mock Error Logger",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 120]
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [[{ "node": "Format Failure", "type": "main", "index": 0 }]]
+    },
+    "Format Failure": {
+      "main": [[{ "node": "Has Error Webhook?", "type": "main", "index": 0 }]]
+    },
+    "Has Error Webhook?": {
+      "main": [
+        [{ "node": "Send Error Alert", "type": "main", "index": 0 }],
+        [{ "node": "Mock Error Logger", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
